@@ -8,7 +8,7 @@ local CoreGui = game:GetService("CoreGui")
 local LocalPlayer = Players.LocalPlayer
 local BallsFolder = workspace:WaitForChild("Balls")
 
-local DISTANCES = {30, 50, 100}
+local DISTANCES = {30, 50, 100, 999}
 local selectedDistance = 50
 
 local RED_COLOR = Color3.fromRGB(255, 30, 30)
@@ -22,7 +22,8 @@ local ballStates = {}
 local Keybinds = {
 	[30] = Enum.KeyCode.One,
 	[50] = Enum.KeyCode.Two,
-	[100] = Enum.KeyCode.Three
+	[100] = Enum.KeyCode.Three,
+	[999] = Enum.KeyCode.Four
 }
 
 local waitingForKey = nil
@@ -155,8 +156,8 @@ local DistanceButtons = {}
 for i, distance in ipairs(DISTANCES) do
 	local button = Instance.new("TextButton")
 	button.Name = "Distance" .. distance
-	button.Size = UDim2.new(0, 86, 0, 30)
-	button.Position = UDim2.new(0, 10 + (i - 1) * 93, 0, 140)
+	button.Size = UDim2.new(0, 65, 0, 30)
+	button.Position = UDim2.new(0, 10 + (i - 1) * 70, 0, 140)
 	button.BackgroundColor3 = distance == selectedDistance
 		and Color3.fromRGB(50, 150, 220)
 		or Color3.fromRGB(55, 55, 55)
@@ -208,13 +209,13 @@ end
 for i, distance in ipairs(DISTANCES) do
 	local button = Instance.new("TextButton")
 	button.Name = "Keybind" .. distance
-	button.Size = UDim2.new(0, 86, 0, 30)
-	button.Position = UDim2.new(0, 10 + (i - 1) * 93, 0, 205)
+	button.Size = UDim2.new(0, 65, 0, 30)
+	button.Position = UDim2.new(0, 10 + (i - 1) * 70, 0, 205)
 	button.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
 	button.BorderSizePixel = 0
 	button.Text = "Set: " .. Keybinds[distance].Name
 	button.TextColor3 = Color3.fromRGB(255, 255, 255)
-	button.TextSize = 12
+	button.TextSize = 11
 	button.Font = Enum.Font.GothamBold
 	button.Parent = MainFrame
 
@@ -252,14 +253,16 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 
 		if input.KeyCode == Enum.KeyCode.Escape then
 			waitingForKey = nil
+			KeybindLabel.Text = "Keybind Settings"
 			updateKeybindButtons()
+
 			for _, button in pairs(KeybindButtons) do
 				button.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
 			end
+
 			return
 		end
 
-		-- 同じキーの重複を防止
 		for d, key in pairs(Keybinds) do
 			if d ~= distance and key == input.KeyCode then
 				KeybindLabel.Text = "Key already assigned!"
