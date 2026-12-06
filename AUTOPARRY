@@ -1,4 +1,3 @@
-
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -8,7 +7,7 @@ local CoreGui = game:GetService("CoreGui")
 local LocalPlayer = Players.LocalPlayer
 local BallsFolder = workspace:WaitForChild("Balls")
 
-local DISTANCES = {30, 50, 100, 999}
+local DISTANCES = {30, 50, 75, 100, 999}
 local selectedDistance = 50
 
 local RED_COLOR = Color3.fromRGB(255, 30, 30)
@@ -22,6 +21,7 @@ local ballStates = {}
 local Keybinds = {
 	[30] = Enum.KeyCode.One,
 	[50] = Enum.KeyCode.Two,
+	[75] = Enum.KeyCode.Five,
 	[100] = Enum.KeyCode.Three,
 	[999] = Enum.KeyCode.Four
 }
@@ -87,10 +87,11 @@ ScreenGui.Name = "AutoParryGui"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = CoreGui
 
+local frameWidth = 340
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
-MainFrame.Size = UDim2.new(0, 300, 0, 270)
-MainFrame.Position = UDim2.new(0.5, -150, 0.5, -135)
+MainFrame.Size = UDim2.new(0, frameWidth, 0, 270)
+MainFrame.Position = UDim2.new(0.5, -frameWidth / 2, 0.5, -135)
 MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 MainFrame.BorderSizePixel = 0
 MainFrame.Parent = ScreenGui
@@ -153,11 +154,19 @@ DistanceLabel.Parent = MainFrame
 
 local DistanceButtons = {}
 
+local count = #DISTANCES
+local padding = 10
+local gap = 6
+local totalInnerWidth = frameWidth - padding * 2 - gap * (count - 1)
+local buttonWidth = math.floor(totalInnerWidth / count)
+
 for i, distance in ipairs(DISTANCES) do
+	local xPos = padding + (i - 1) * (buttonWidth + gap)
+
 	local button = Instance.new("TextButton")
 	button.Name = "Distance" .. distance
-	button.Size = UDim2.new(0, 65, 0, 30)
-	button.Position = UDim2.new(0, 10 + (i - 1) * 70, 0, 140)
+	button.Size = UDim2.new(0, buttonWidth, 0, 30)
+	button.Position = UDim2.new(0, xPos, 0, 140)
 	button.BackgroundColor3 = distance == selectedDistance
 		and Color3.fromRGB(50, 150, 220)
 		or Color3.fromRGB(55, 55, 55)
@@ -207,15 +216,17 @@ local function updateKeybindButtons()
 end
 
 for i, distance in ipairs(DISTANCES) do
+	local xPos = padding + (i - 1) * (buttonWidth + gap)
+
 	local button = Instance.new("TextButton")
 	button.Name = "Keybind" .. distance
-	button.Size = UDim2.new(0, 65, 0, 30)
-	button.Position = UDim2.new(0, 10 + (i - 1) * 70, 0, 205)
+	button.Size = UDim2.new(0, buttonWidth, 0, 30)
+	button.Position = UDim2.new(0, xPos, 0, 205)
 	button.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
 	button.BorderSizePixel = 0
 	button.Text = "Set: " .. Keybinds[distance].Name
 	button.TextColor3 = Color3.fromRGB(255, 255, 255)
-	button.TextSize = 11
+	button.TextSize = 10
 	button.Font = Enum.Font.GothamBold
 	button.Parent = MainFrame
 
